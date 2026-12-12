@@ -1,0 +1,19 @@
+{
+  "$schema": "https://github.com/ArshiaJahan/NeonTools/schemas/neontools-plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "neonclipboard",
+  "name": "NEONCLIPBOARD",
+  "tagline": "The last 5 things you copied (text, images, files), one click away",
+  "version": "1.0.0",
+  "repo": "ArshiaJahan/NeonClipboard",
+  "icon": "art/icon_256.png",
+  "kind": "sidebar",
+  "dock": "right",
+  "background": true,
+  "launch": {
+    "windows": { "asset": "NEONCLIPBOARD_{version}_x64-setup.exe", "installer": "nsis", "exe": "neonclipboard.exe" },
+    "macos": { "asset": "NEONCLIPBOARD_{version}_aarch64.dmg", "installer": "dmg", "app": "NEONCLIPBOARD.app" }
+  },
+  "permissions": ["clipboard:read", "clipboard:write", "autostart", "data:local"],
+  "license": "GPL-3.0-or-later"
+}

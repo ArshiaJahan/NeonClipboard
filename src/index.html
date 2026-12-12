@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEONCLIPBOARD</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="clip.css" />
+  <script type="module" src="clip.js" defer></script>
+</head>
+<body>
+  <div class="frame panel textured brackets" id="frame">
+    <header class="head" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region>
+        <img src="assets/icon_128.png" class="logo" alt="" data-tauri-drag-region onerror="this.style.display='none'" />
+        <div class="wordmark" data-tauri-drag-region>NEON<span>CLIPBOARD</span></div>
+      </div>
+      <div class="tools">
+        <button id="pin" class="ib" title="Keep open (otherwise it hides when you click elsewhere)">📌</button>
+        <button id="anchor" class="ib" title="Where it sits: right, left, top, bottom or free">⇲</button>
+        <button id="gear" class="ib" title="Settings">⚙</button>
+        <button id="close" class="ib x" title="Hide (Ctrl+Alt+V shows it again)">✕</button>
+      </div>
+    </header>
+    <div class="sub" data-tauri-drag-region><span class="tag" data-tauri-drag-region>LAST 5</span><span class="hint" data-tauri-drag-region>click a box to copy it again</span></div>
+    <main id="slots" class="slots"></main>
+    <footer class="foot" data-tauri-drag-region><span><kbd>1</kbd>–<kbd>5</kbd> copy</span><span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> open</span></footer>
+
+    <div id="pop-anchor" class="pop hidden">
+      <div class="pop-t">DOCK TO</div>
+      <div class="dock-pick">
+        <button data-a="top" class="dp t">TOP</button>
+        <button data-a="left" class="dp l">LEFT</button>
+        <button data-a="float" class="dp c">FREE</button>
+        <button data-a="right" class="dp r">RIGHT</button>
+        <button data-a="bottom" class="dp b">BOTTOM</button>
+      </div>
+      <div class="pop-n">Docked: sits beside other Neon panels on that edge. Free: drag it by the header anywhere.</div>
+    </div>
+    <div id="pop-gear" class="pop hidden">
+      <div class="pop-t">SETTINGS</div>
+      <div class="opt"><span>Start with Windows</span><span class="tog" id="opt-auto"></span></div>
+      <div class="opt"><span>Keep history after restart</span><span class="tog" id="opt-persist"></span></div>
+      <div class="opt"><span>Keep window open</span><span class="tog" id="opt-pin"></span></div>
+      <div class="pop-n">Copies that password managers mark as private are never saved.</div>
+      <div class="pop-row"><button id="clear" class="btn sm">Clear history</button><button id="quit" class="btn magenta sm">Quit</button></div>
+    </div>
+    <div id="toast" class="toast"></div>
+  </div>
+</body>
+</html>
