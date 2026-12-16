@@ -10,7 +10,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -88,13 +88,26 @@ fn place(app: &AppHandle) {
             ([x, y, side.0, side.1], false)
         }
     };
-    if w.outer_size().ok() != Some(PhysicalSize::new(rect[2] as u32, rect[3] as u32)) {
-        let _ = w.set_size(PhysicalSize::new(rect[2] as u32, rect[3] as u32));
-    }
-    if w.outer_position().ok() != Some(PhysicalPosition::new(rect[0], rect[1])) {
-        let _ = w.set_position(PhysicalPosition::new(rect[0], rect[1]));
-    }
+    neondock::put(&w, rect, work);
     let _ = app.emit("layout", horizontal);
+}
+
+/// Live command from NEONTOOLS' Arrange tab: `{"anchor": "right"|"left"|"top"|"bottom"|"float"}`.
+/// NeonDock re-places the window afterwards (when it's showing).
+fn dock_command(app: &AppHandle, set: &serde_json::Value) {
+    let Some(a) = set["anchor"].as_str() else { return };
+    if !["right", "left", "top", "bottom", "float"].contains(&a) {
+        return;
+    }
+    let settings = {
+        let mut g = st().lock().unwrap();
+        g.settings.anchor = a.to_string();
+        g.settings.clone()
+    };
+    save_settings(&settings);
+    let edge = edge_of(a);
+    neondock::set_mode(if edge.is_some() { Kind::Edge } else { Kind::Float }, edge, !settings.pinned);
+    let _ = app.emit("settings", &settings);
 }
 
 fn show(app: &AppHandle) {
@@ -299,6 +312,7 @@ pub fn run() {
                     place(app);
                 }
             }));
+            neondock::on_command(dock_command);
             if let Some(w) = app.get_webview_window("main") {
                 let a = h.clone();
                 w.on_window_event(move |ev| {
